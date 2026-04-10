@@ -1,17 +1,20 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
 /* Base variables */
 :root {
-  --primary-color: #4a90e2; /* Modern bright blue */
-  --secondary-color: #2c3e50; /* Deep dark blue */
-  --accent-color: #f39c12; /* Startup orange/yellow */
+  --primary-color: #3b82f6; /* Modern crisp blue */
+  --secondary-color: #1e293b; /* Slate dark */
+  --accent-color: #f59e0b; /* Amber */
   --whatsapp-color: #25d366; /* WhatsApp green */
-  --text-color: #333333;
-  --text-light: #7f8c8d;
-  --bg-light: #f8f9fa;
+  --text-color: #334155;
+  --text-light: #64748b;
+  --bg-light: #f8fafc;
   --bg-white: #ffffff;
-  --border-radius: 8px;
-  --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --transition: all 0.3s ease;
-  --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --border-radius: 12px;
+  --box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --box-shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --font-main: 'Poppins', sans-serif;
 }
 
 * {
@@ -160,10 +163,13 @@ header {
 
 /* Hero Section */
 .hero {
-  background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+  background: linear-gradient(rgba(30, 41, 59, 0.8), rgba(59, 130, 246, 0.8));
+  background-size: cover;
+  background-position: center;
   color: var(--bg-white);
-  padding: 100px 0;
+  padding: 120px 0;
   text-align: center;
+  position: relative;
 }
 
 .hero h1 {
@@ -211,8 +217,8 @@ section {
 }
 
 .card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+  transform: translateY(-8px);
+  box-shadow: var(--box-shadow-hover);
 }
 
 .course-card {
@@ -221,11 +227,13 @@ section {
   overflow: hidden;
   box-shadow: var(--box-shadow);
   transition: var(--transition);
+  display: flex;
+  flex-direction: column;
 }
 
 .course-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+  transform: translateY(-8px);
+  box-shadow: var(--box-shadow-hover);
 }
 
 .course-image {
@@ -319,10 +327,36 @@ textarea.form-control {
 }
 .module {
   background: var(--bg-white);
-  padding: 15px;
+  padding: 20px;
   border-radius: var(--border-radius);
-  margin-bottom: 10px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  margin-bottom: 15px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  border-left: 4px solid var(--primary-color);
+  transition: var(--transition);
+}
+
+.module:hover {
+  transform: translateX(5px);
+  box-shadow: var(--box-shadow-hover);
+}
+
+.testimonial-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 auto 15px auto;
+  border: 3px solid var(--bg-light);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.course-hero-img {
+  width: 100%;
+  height: 400px;
+  object-fit: cover;
+  border-radius: var(--border-radius);
+  margin-bottom: 30px;
+  box-shadow: var(--box-shadow);
 }
 
 /* Responsive */
