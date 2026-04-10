@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact - Genenzis Academy</title>
+  <meta name="description" content="Contactez Genenzis Academy pour toute question sur nos formations en ligne.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="container nav-container">
+      <div class="logo">Genenzis Academy</div>
+      <div class="hamburger"><i class="fas fa-bars"></i></div>
+      <nav class="nav-links">
+        <a href="index.html">Accueil</a>
+        <a href="formations.html">Formations</a>
+        <a href="contact.html" class="active">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Page Title -->
+  <section class="hero" style="padding: 60px 0; background: var(--secondary-color);">
+    <div class="container animate-on-scroll">
+      <h1>Contactez-nous</h1>
+      <p>Nous sommes là pour répondre à toutes vos questions.</p>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section>
+    <div class="container">
+      <div class="grid-2">
+        <div class="animate-on-scroll">
+          <h2>Envoyez-nous un message</h2>
+          <form action="#" method="POST">
+            <div class="form-group">
+              <label for="name" style="display: block; margin-bottom: 5px; font-weight: bold;">Nom complet</label>
+              <input type="text" id="name" name="name" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="email" style="display: block; margin-bottom: 5px; font-weight: bold;">Adresse email</label>
+              <input type="email" id="email" name="email" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="message" style="display: block; margin-bottom: 5px; font-weight: bold;">Votre message</label>
+              <textarea id="message" name="message" class="form-control" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Envoyer le message</button>
+          </form>
+        </div>
+
+        <div class="animate-on-scroll" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: #fff; padding: 30px; border-radius: var(--border-radius); box-shadow: var(--box-shadow);">
+          <i class="fab fa-whatsapp fa-4x" style="color: var(--whatsapp-color); margin-bottom: 20px;"></i>
+          <h3>Discussion Directe</h3>
+          <p style="margin-bottom: 20px;">Vous préférez discuter directement avec nous ? Contactez-nous sur WhatsApp pour une réponse rapide.</p>
+          <a href="https://wa.me/1234567890" class="btn btn-whatsapp" target="_blank">
+            <i class="fab fa-whatsapp"></i> Discuter sur WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/1234567890" class="whatsapp-float" target="_blank" rel="noopener noreferrer">
+    <i class="fab fa-whatsapp"></i>
+  </a>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>&copy; 2024 Genenzis Academy. Tous droits réservés.</p>
+    </div>
+  </footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
