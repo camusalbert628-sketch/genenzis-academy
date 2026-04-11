@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inscription - Genenzis Academy</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="container nav-container">
+      <div class="logo">Genenzis Academy</div>
+      <nav class="nav-links">
+        <a href="/">Accueil</a>
+        <a href="formations.html">Formations</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" style="padding: 100px 0; background-color: var(--secondary-color);">
+    <div class="container">
+      <div style="max-width: 500px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <h2 style="color: var(--primary-color); margin-bottom: 20px;">Inscription</h2>
+        <form action="/api/auth/register" method="POST">
+          <div class="form-group" style="margin-bottom: 15px;">
+            <label for="nom" style="display: block; margin-bottom: 5px;">Nom complet</label>
+            <input type="text" id="nom" name="nom" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+          </div>
+          <div class="form-group" style="margin-bottom: 15px;">
+            <label for="email" style="display: block; margin-bottom: 5px;">Email</label>
+            <input type="email" id="email" name="email" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+          </div>
+          <div class="form-group" style="margin-bottom: 15px;">
+            <label for="niveau_etude" style="display: block; margin-bottom: 5px;">Niveau d'étude</label>
+            <select id="niveau_etude" name="niveau_etude" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+              <option value="Licence">Licence</option>
+              <option value="Master">Master</option>
+              <option value="Doctorat">Doctorat</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label for="password" style="display: block; margin-bottom: 5px;">Mot de passe</label>
+            <input type="password" id="password" name="password" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">S'inscrire</button>
+        </form>
+        <p style="margin-top: 15px; text-align: center;">Déjà un compte ? <a href="/login.html">Se connecter</a></p>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

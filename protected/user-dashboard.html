@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Espace Étudiant - Genenzis Academy</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { background-color: #f3f4f6; }
+    .dashboard-header {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      padding: 40px 0;
+      margin-bottom: 40px;
+    }
+    .profile-card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      margin-bottom: 30px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .profile-avatar {
+      width: 80px;
+      height: 80px;
+      background: var(--accent-color);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: bold;
+    }
+    .grid-dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .dashboard-card {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      transition: transform 0.3s;
+    }
+    .dashboard-card:hover {
+      transform: translateY(-5px);
+    }
+    .dashboard-card h3 {
+      color: var(--primary-color);
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 5px;
+      margin-top: 15px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary-color);
+    }
+  </style>
+</head>
+<body>
+  <header style="background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+    <div class="container nav-container">
+      <div class="logo" style="color: var(--primary-color);">Genenzis Étudiant</div>
+      <nav class="nav-links">
+        <a href="/">Accueil Site</a>
+        <a href="/api/auth/logout">Déconnexion</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="dashboard-header">
+    <div class="container">
+      <h1 id="welcomeMessage">Bienvenue !</h1>
+      <p>Retrouvez ici l'ensemble de vos travaux et votre progression.</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="profile-card">
+      <div class="profile-avatar" id="userInitial">U</div>
+      <div>
+        <h2 id="userName">Nom de l'étudiant</h2>
+        <p style="color: var(--text-light);"><i class="fas fa-envelope"></i> <span id="userEmail">email@example.com</span></p>
+        <p style="color: var(--text-light);"><i class="fas fa-graduation-cap"></i> <span id="userLevel">Niveau</span></p>
+      </div>
+    </div>
+
+    <h2 style="margin-bottom: 20px;">Mes Contenus Académiques</h2>
+
+    <div class="grid-dashboard">
+      <!-- Card Rapport -->
+      <a href="/rapport-stage.html" style="text-decoration: none; color: inherit;">
+        <div class="dashboard-card">
+          <h3><i class="fas fa-file-alt"></i> Rapport de Stage</h3>
+          <p>Guide complet pour la rédaction de votre rapport de stage. Structure, conseils et exemples.</p>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 25%;"></div>
+          </div>
+          <p style="text-align: right; font-size: 0.8rem; margin-top: 5px; color: var(--text-light);">En cours (25%)</p>
+        </div>
+      </a>
+
+      <!-- Card Mémoire -->
+      <a href="/memoire.html" style="text-decoration: none; color: inherit;">
+        <div class="dashboard-card">
+          <h3><i class="fas fa-book"></i> Mémoire de fin d'étude</h3>
+          <p>Méthodologie pour réussir votre mémoire. De la problématique à la soutenance.</p>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 0%;"></div>
+          </div>
+          <p style="text-align: right; font-size: 0.8rem; margin-top: 5px; color: var(--text-light);">Non commencé</p>
+        </div>
+      </a>
+
+      <!-- Card Article -->
+      <a href="/article-scientifique.html" style="text-decoration: none; color: inherit;">
+        <div class="dashboard-card">
+          <h3><i class="fas fa-newspaper"></i> Article scientifique</h3>
+          <p>Comment rédiger et publier un article scientifique de qualité. Normes et publications.</p>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 80%;"></div>
+          </div>
+          <p style="text-align: right; font-size: 0.8rem; margin-top: 5px; color: var(--text-light);">Quasi terminé (80%)</p>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    async function loadUserData() {
+      try {
+        const response = await fetch('/api/user/me');
+        if (!response.ok) throw new Error('Non autorisé');
+
+        const user = await response.json();
+
+        document.getElementById('welcomeMessage').innerText = `Bienvenue, ${user.nom.split(' ')[0]} !`;
+        document.getElementById('userName').innerText = user.nom;
+        document.getElementById('userEmail').innerText = user.email;
+        document.getElementById('userLevel').innerText = user.niveau_etude || 'Non renseigné';
+        document.getElementById('userInitial').innerText = user.nom.charAt(0).toUpperCase();
+      } catch (error) {
+        window.location.href = '/login.html';
+      }
+    }
+
+    loadUserData();
+  </script>
+</body>
+</html>
