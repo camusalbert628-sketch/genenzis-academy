@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendrier Éditorial - Genenzis Academy</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1e293b',
+            secondary: '#3b82f6',
+            accent: '#f59e0b',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #f3f4f6; }
+    .dashboard-header {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      padding: 40px 0;
+      margin-bottom: 40px;
+    }
+  </style>
+
+  <!-- React & ReactDOM -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <!-- Babel -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+  <header style="background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+    <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="logo text-xl font-bold text-primary">Genenzis Étudiant</div>
+      <nav class="flex gap-4">
+        <a href="/user-dashboard.html" class="text-gray-600 hover:text-primary">Retour au Dashboard</a>
+        <a href="/api/auth/logout" class="text-gray-600 hover:text-primary">Déconnexion</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="dashboard-header text-center">
+    <div class="container mx-auto px-4">
+      <h1 class="text-3xl font-bold">Calendrier Éditorial Intelligent</h1>
+      <p class="mt-2 text-blue-100">Planifiez, organisez et générez vos contenus sociaux avec l'assistance de notre IA.</p>
+    </div>
+  </div>
+
+  <div class="container mx-auto px-4" id="react-root"></div>
+
+  <script type="text/babel">
+    function CalendarApp() {
+      const [entries, setEntries] = React.useState([]);
+      const [filter, setFilter] = React.useState('');
+      const [loading, setLoading] = React.useState(false);
+
+      const jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+
+      React.useEffect(() => {
+        fetchEntries();
+      }, []);
+
+      const fetchEntries = async () => {
+        try {
+          const res = await fetch('/api/calendar');
+          if (res.ok) {
+            const data = await res.json();
+            setEntries(data);
+          }
+        } catch (error) {
+          console.error("Error fetching entries", error);
+        }
+      };
+
+      const handleAddRow = () => {
+        setEntries([...entries, { id: Date.now(), rubrique: '', description: '', jour: 'Lundi', exemple: '', isNew: true }]);
+      };
+
+      const handleChange = (id, field, value) => {
+        setEntries(entries.map(entry => entry.id === id ? { ...entry, [field]: value } : entry));
+      };
+
+      const handleSave = async (entry) => {
+        try {
+          const isNew = entry.isNew;
+          const method = isNew ? 'POST' : 'PUT';
+          const url = isNew ? '/api/calendar' : `/api/calendar/${entry.id}`;
+
+          const res = await fetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(entry)
+          });
+
+          if (res.ok) {
+            const savedEntry = await res.json();
+            setEntries(entries.map(e => e.id === entry.id ? { ...savedEntry, isNew: false } : e));
+            alert('Sauvegardé avec succès');
+          }
+        } catch (error) {
+          console.error("Error saving entry", error);
+          alert('Erreur lors de la sauvegarde');
+        }
+      };
+
+      const handleDelete = async (id, isNew) => {
+        if (isNew) {
+          setEntries(entries.filter(e => e.id !== id));
+          return;
+        }
+        if (confirm('Êtes-vous sûr de vouloir supprimer cette publication ?')) {
+          try {
+            const res = await fetch(`/api/calendar/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+              setEntries(entries.filter(e => e.id !== id));
+            }
+          } catch (error) {
+            console.error("Error deleting entry", error);
+          }
+        }
+      };
+
+      const handleDuplicate = async (entry) => {
+        const { id, isNew, ...rest } = entry;
+        const newEntry = { ...rest, id: Date.now(), isNew: true };
+        setEntries([...entries, newEntry]);
+      };
+
+      const handleAISuggestion = async (id, rubrique) => {
+        setLoading(true);
+        try {
+          const res = await fetch('/api/ai/calendar-suggestions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ rubrique })
+          });
+          if (res.ok) {
+            const suggestion = await res.json();
+            setEntries(entries.map(e => e.id === id ? {
+              ...e,
+              description: suggestion.description,
+              exemple: suggestion.exemple,
+              jour: suggestion.jourRecommande
+            } : e));
+          }
+        } catch (error) {
+          console.error("Error getting suggestion", error);
+          alert("Erreur lors de la suggestion IA");
+        }
+        setLoading(false);
+      };
+
+      const exportCSV = () => {
+        const headers = ['ID', 'Rubrique', 'Description', 'Jour', 'Exemple'];
+        const csvContent = [
+          headers.join(','),
+          ...entries.map((e, i) => [
+            i + 1,
+            `"${e.rubrique || ''}"`,
+            `"${(e.description || '').replace(/"/g, '""')}"`,
+            `"${e.jour || ''}"`,
+            `"${(e.exemple || '').replace(/"/g, '""')}"`
+          ].join(','))
+        ].join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'calendrier-editorial.csv';
+        link.click();
+      };
+
+      return (
+        <div className="bg-white p-6 rounded-lg shadow-md mb-10">
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-2xl font-bold text-gray-800">Votre Planning</h2>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="Rechercher / Filtrer..."
+                className="border p-2 rounded"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+              />
+              <button onClick={exportCSV} className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+                <i className="fas fa-file-csv mr-2"></i> Exporter
+              </button>
+              <button onClick={handleAddRow} className="bg-secondary text-white px-4 py-2 rounded hover:bg-blue-600">
+                <i className="fas fa-plus mr-2"></i> Ajouter
+              </button>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="min-w-full bg-white border">
+              <thead>
+                <tr className="bg-gray-100 border-b">
+                  <th className="py-3 px-4 text-left font-semibold text-gray-600 w-16">ID</th>
+                  <th className="py-3 px-4 text-left font-semibold text-gray-600 w-1/6">Rubrique</th>
+                  <th className="py-3 px-4 text-left font-semibold text-gray-600 w-1/4">Description</th>
+                  <th className="py-3 px-4 text-left font-semibold text-gray-600 w-32">Jour</th>
+                  <th className="py-3 px-4 text-left font-semibold text-gray-600">Exemple de publication</th>
+                  <th className="py-3 px-4 text-center font-semibold text-gray-600 w-48">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {entries.length === 0 ? (
+                  <tr>
+                    <td colSpan="6" className="py-8 text-center text-gray-500">
+                      Aucune publication planifiée. Cliquez sur "Ajouter" pour commencer.
+                    </td>
+                  </tr>
+                ) : entries.filter(e =>
+                    e.rubrique.toLowerCase().includes(filter.toLowerCase()) ||
+                    e.jour.toLowerCase().includes(filter.toLowerCase()) ||
+                    e.description.toLowerCase().includes(filter.toLowerCase())
+                  ).map((entry, index) => (
+                  <tr key={entry.id} className="border-b hover:bg-gray-50">
+                    <td className="py-3 px-4">{index + 1}</td>
+                    <td className="py-3 px-4">
+                      <input
+                        type="text"
+                        value={entry.rubrique}
+                        onChange={(e) => handleChange(entry.id, 'rubrique', e.target.value)}
+                        className="w-full border p-2 rounded focus:outline-none focus:border-secondary"
+                        placeholder="Ex: Dans les coulisses"
+                      />
+                    </td>
+                    <td className="py-3 px-4">
+                      <textarea
+                        value={entry.description}
+                        onChange={(e) => handleChange(entry.id, 'description', e.target.value)}
+                        className="w-full border p-2 rounded focus:outline-none focus:border-secondary text-sm h-20"
+                        placeholder="Explication du contenu"
+                      ></textarea>
+                    </td>
+                    <td className="py-3 px-4">
+                      <select
+                        value={entry.jour}
+                        onChange={(e) => handleChange(entry.id, 'jour', e.target.value)}
+                        className="w-full border p-2 rounded focus:outline-none focus:border-secondary"
+                      >
+                        {jours.map(j => <option key={j} value={j}>{j}</option>)}
+                      </select>
+                    </td>
+                    <td className="py-3 px-4">
+                      <textarea
+                        value={entry.exemple}
+                        onChange={(e) => handleChange(entry.id, 'exemple', e.target.value)}
+                        className="w-full border p-2 rounded focus:outline-none focus:border-secondary text-sm h-20"
+                        placeholder="Texte prêt à poster..."
+                      ></textarea>
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="flex flex-col gap-2">
+                        <div className="flex justify-center gap-2">
+                          <button onClick={() => handleSave(entry)} className="text-blue-500 hover:text-blue-700" title="Sauvegarder">
+                            <i className="fas fa-save"></i>
+                          </button>
+                          <button onClick={() => handleDuplicate(entry)} className="text-gray-500 hover:text-gray-700" title="Dupliquer">
+                            <i className="fas fa-copy"></i>
+                          </button>
+                          <button onClick={() => handleDelete(entry.id, entry.isNew)} className="text-red-500 hover:text-red-700" title="Supprimer">
+                            <i className="fas fa-trash"></i>
+                          </button>
+                        </div>
+                        <button
+                          onClick={() => handleAISuggestion(entry.id, entry.rubrique)}
+                          disabled={loading}
+                          className="bg-purple-100 text-purple-700 text-xs py-1 px-2 rounded border border-purple-300 hover:bg-purple-200 flex items-center justify-center gap-1 disabled:opacity-50"
+                        >
+                          <i className="fas fa-magic"></i> {loading ? 'IA...' : 'Suggérer via IA'}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('react-root'));
+    root.render(<CalendarApp />);
+  </script>
+</body>
+</html>
