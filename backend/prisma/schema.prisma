@@ -1,0 +1,257 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  VISITOR
+  STUDENT
+  PARENT
+  TEACHER
+  TRAINING_CENTER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum Status {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  INACTIVE
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  RESCHEDULED
+}
+
+enum CourseType {
+  HOME
+  ONLINE
+  PRESENTIAL
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String?  // nullable for OAuth
+  name      String
+  role      Role     @default(VISITOR)
+  status    Status   @default(ACTIVE)
+
+  // OAuth
+  googleId  String?  @unique
+  facebookId String? @unique
+
+  // 2FA
+  twoFactorEnabled Boolean @default(false)
+  twoFactorSecret  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  teacherProfile TeacherProfile?
+  studentProfile StudentProfile?
+  parentProfile  ParentProfile?
+  centerProfile  CenterProfile?
+
+  // Common Relations
+  sentMessages     Message[] @relation("SentMessages")
+  receivedMessages Message[] @relation("ReceivedMessages")
+  notifications    Notification[]
+}
+
+model TeacherProfile {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  bio         String?
+  cvUrl       String?
+  videoUrl    String?
+  city        String?
+  neighborhood String?
+  experienceYears Int?
+  hourlyRate  Float?
+  isVerified  Boolean  @default(false)
+  rating      Float    @default(0)
+  numStudents Int      @default(0)
+
+  // Types of courses offered
+  offersHome      Boolean @default(false)
+  offersOnline    Boolean @default(false)
+  offersPresential Boolean @default(false)
+
+  // Relationships
+  subjects        Subject[]
+  diplomas        Diploma[]
+  availabilities  Availability[]
+  givenCourses    Course[]
+  bookings        Booking[] @relation("TeacherBookings")
+}
+
+model StudentProfile {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  gradeLevel  String?
+  school      String?
+  objectives  String?
+
+  // If managed by a parent
+  parentId    String?
+  parent      ParentProfile? @relation(fields: [parentId], references: [id])
+
+  // Relationships
+  enrolledCourses CourseEnrollment[]
+  bookings        Booking[] @relation("StudentBookings")
+}
+
+model ParentProfile {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  phoneNumber String?
+
+  // Relationships
+  children    StudentProfile[]
+}
+
+model CenterProfile {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  centerName  String
+  description String?
+  address     String?
+  city        String?
+  isVerified  Boolean  @default(false)
+
+  // Relationships
+  courses     Course[]
+}
+
+model Subject {
+  id          String   @id @default(uuid())
+  name        String   @unique
+
+  // Relationships
+  teachers    TeacherProfile[]
+  courses     Course[]
+}
+
+model Diploma {
+  id               String   @id @default(uuid())
+  teacherProfileId String
+  teacherProfile   TeacherProfile @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
+  title            String
+  institution      String
+  year             Int
+  documentUrl      String?
+}
+
+model Availability {
+  id               String   @id @default(uuid())
+  teacherProfileId String
+  teacherProfile   TeacherProfile @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
+  dayOfWeek        Int      // 0-6 (Sunday-Saturday)
+  startTime        String   // HH:mm format
+  endTime          String   // HH:mm format
+}
+
+model Course {
+  id               String   @id @default(uuid())
+  title            String
+  description      String?
+  type             CourseType
+  price            Float
+
+  teacherId        String?
+  teacher          TeacherProfile? @relation(fields: [teacherId], references: [id])
+
+  centerId         String?
+  center           CenterProfile? @relation(fields: [centerId], references: [id])
+
+  subjectId        String
+  subject          Subject @relation(fields: [subjectId], references: [id])
+
+  // Relationships
+  enrollments      CourseEnrollment[]
+  bookings         Booking[]
+}
+
+model CourseEnrollment {
+  id          String   @id @default(uuid())
+  studentId   String
+  student     StudentProfile @relation(fields: [studentId], references: [id])
+  courseId    String
+  course      Course @relation(fields: [courseId], references: [id])
+  joinedAt    DateTime @default(now())
+}
+
+model Booking {
+  id          String   @id @default(uuid())
+  studentId   String
+  student     StudentProfile @relation("StudentBookings", fields: [studentId], references: [id])
+  teacherId   String
+  teacher     TeacherProfile @relation("TeacherBookings", fields: [teacherId], references: [id])
+  courseId    String?
+  course      Course? @relation(fields: [courseId], references: [id])
+
+  startTime   DateTime
+  endTime     DateTime
+  status      BookingStatus @default(PENDING)
+  totalAmount Float
+
+  // Payment link
+  payment     Payment?
+}
+
+model Payment {
+  id            String   @id @default(uuid())
+  bookingId     String   @unique
+  booking       Booking  @relation(fields: [bookingId], references: [id])
+  amount        Float
+  currency      String   @default("XOF") // Default currency
+  provider      String   // Stripe, Orange Money, MTN, etc.
+  transactionId String?  @unique
+  status        String   // PENDING, SUCCESS, FAILED
+  createdAt     DateTime @default(now())
+}
+
+model Message {
+  id          String   @id @default(uuid())
+  senderId    String
+  sender      User     @relation("SentMessages", fields: [senderId], references: [id])
+  receiverId  String
+  receiver    User     @relation("ReceivedMessages", fields: [receiverId], references: [id])
+  content     String
+  fileUrl     String?  // for images/PDFs/voice notes
+  readAt      DateTime?
+  createdAt   DateTime @default(now())
+}
+
+model Notification {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  message     String
+  type        String   // EMAIL, SMS, PUSH
+  readAt      DateTime?
+  createdAt   DateTime @default(now())
+}
