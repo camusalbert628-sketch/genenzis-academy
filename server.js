@@ -87,7 +87,7 @@ app.get('/user-dashboard.html', authenticateJWT, (req, res) => {
 });
 
 // Allow access to academic pages only if logged in
-['/rapport-stage.html', '/memoire.html', '/article-scientifique.html'].forEach(page => {
+['/rapport-stage.html', '/memoire.html', '/article-scientifique.html', '/investissement-dashboard.html'].forEach(page => {
     app.get(page, authenticateJWT, (req, res) => {
         res.sendFile(path.join(__dirname, 'protected', page));
     });

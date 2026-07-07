@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tableau de Bord des Investissements - Genenzis Academy</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React and ReactDOM via CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <!-- Babel via CDN for JSX transpilation -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --primary-color: #2563eb;
+      --secondary-color: #1e40af;
+      --accent-color: #f59e0b;
+    }
+    body { background-color: #f3f4f6; font-family: sans-serif; }
+  </style>
+</head>
+<body>
+  <header class="bg-white shadow-md relative z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16 items-center">
+        <div class="flex-shrink-0 flex items-center text-blue-600 font-bold text-xl">
+          Genenzis Étudiant
+        </div>
+        <nav class="flex space-x-4">
+          <a href="/user-dashboard.html" class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium">Tableau de bord</a>
+          <a href="/api/auth/logout" class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium">Déconnexion</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <div class="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-10 mb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h1 class="text-3xl font-bold">Suivi des Investissements</h1>
+      <p class="mt-2 text-blue-100">Analysez vos performances de portefeuille, l'allocation de vos actifs et la croissance de vos investissements.</p>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+    <!-- React Component Root -->
+    <div id="root"></div>
+  </div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // --- Mock Data ---
+    const initialAllocation = {
+      labels: ['Actions', 'Obligations', 'Fonds Communs'],
+      values: [45000, 30000, 25000]
+    };
+
+    const initialPerformanceData = [
+      { month: 'Jan', value: 95000 },
+      { month: 'Fév', value: 96500 },
+      { month: 'Mar', value: 94000 },
+      { month: 'Avr', value: 97000 },
+      { month: 'Mai', value: 98500 },
+      { month: 'Juin', value: 100000 },
+    ];
+
+    const COLORS = ['#3b82f6', '#10b981', '#f59e0b'];
+
+    const SummaryCard = ({ title, value, change, iconClass }) => {
+      const isPositive = change >= 0;
+      return (
+        <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100 flex items-center justify-between">
+          <div>
+            <p className="text-sm font-medium text-gray-500 mb-1">{title}</p>
+            <h3 className="text-2xl font-bold text-gray-800">{value.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</h3>
+            <div className={`flex items-center mt-2 text-sm font-medium ${isPositive ? 'text-green-600' : 'text-red-600'}`}>
+              <i className={`fas ${isPositive ? 'fa-arrow-up' : 'fa-arrow-down'} mr-1`}></i>
+              <span>{Math.abs(change).toFixed(2)}% (Aujourd'hui)</span>
+            </div>
+          </div>
+          <div className="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center text-blue-600 text-xl">
+            <i className={`fas ${iconClass}`}></i>
+          </div>
+        </div>
+      );
+    };
+
+    const App = () => {
+      const [allocation, setAllocation] = useState(initialAllocation);
+      const [performanceData, setPerformanceData] = useState(initialPerformanceData);
+
+      const [actionsChange, setActionsChange] = useState(2.1);
+      const [obligationsChange, setObligationsChange] = useState(-0.3);
+
+      const pieChartRef = useRef(null);
+      const lineChartRef = useRef(null);
+      const pieChartInstance = useRef(null);
+      const lineChartInstance = useRef(null);
+
+      // Initialize Charts
+      useEffect(() => {
+        if (pieChartRef.current) {
+          const ctx = pieChartRef.current.getContext('2d');
+          pieChartInstance.current = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+              labels: allocation.labels,
+              datasets: [{
+                data: allocation.values,
+                backgroundColor: COLORS,
+                borderWidth: 0,
+                hoverOffset: 4
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                  callbacks: {
+                    label: function(context) {
+                      let label = context.label || '';
+                      if (label) { label += ': '; }
+                      if (context.parsed !== null) {
+                        label += new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(context.parsed);
+                      }
+                      return label;
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        if (lineChartRef.current) {
+          const ctx = lineChartRef.current.getContext('2d');
+          lineChartInstance.current = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: performanceData.map(d => d.month),
+              datasets: [{
+                label: 'Valeur du Portefeuille',
+                data: performanceData.map(d => d.value),
+                borderColor: '#2563eb',
+                backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                borderWidth: 3,
+                pointBackgroundColor: '#2563eb',
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                fill: true,
+                tension: 0.4
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                y: {
+                  beginAtZero: false,
+                  grid: { color: '#e5e7eb', drawBorder: false },
+                  ticks: {
+                    callback: function(value) { return (value / 1000).toFixed(0) + 'k€'; }
+                  }
+                },
+                x: {
+                  grid: { display: false, drawBorder: false }
+                }
+              },
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: function(context) {
+                      let label = context.dataset.label || '';
+                      if (label) { label += ': '; }
+                      if (context.parsed.y !== null) {
+                        label += new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(context.parsed.y);
+                      }
+                      return label;
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        return () => {
+          if (pieChartInstance.current) pieChartInstance.current.destroy();
+          if (lineChartInstance.current) lineChartInstance.current.destroy();
+        };
+      }, []); // Empty dependency array ensures charts are created once
+
+      // Simulate Real-time Updates
+      useEffect(() => {
+        const interval = setInterval(() => {
+          setAllocation(prevAlloc => {
+            const newValues = prevAlloc.values.map((val, index) => {
+              const changePercent = (Math.random() * 2 - 1) / 100; // -1% to +1%
+              const newVal = val * (1 + changePercent);
+
+              if (index === 0) setActionsChange(changePercent * 100);
+              if (index === 1) setObligationsChange(changePercent * 100);
+
+              return newVal;
+            });
+
+            const newAlloc = { labels: prevAlloc.labels, values: newValues };
+
+            // Update Pie Chart
+            if (pieChartInstance.current) {
+               pieChartInstance.current.data.datasets[0].data = newValues;
+               pieChartInstance.current.update('none'); // Update without animation for smoother real-time
+            }
+
+            // Update Line Chart's last data point
+            const currentTotal = newValues.reduce((sum, val) => sum + val, 0);
+            if (lineChartInstance.current) {
+               const len = lineChartInstance.current.data.datasets[0].data.length;
+               lineChartInstance.current.data.datasets[0].data[len - 1] = currentTotal;
+               lineChartInstance.current.update('none');
+            }
+
+            return newAlloc;
+          });
+        }, 5000);
+
+        return () => clearInterval(interval);
+      }, []);
+
+      const totalValue = allocation.values.reduce((sum, val) => sum + val, 0);
+      const initialTotalValue = initialAllocation.values.reduce((sum, val) => sum + val, 0);
+      const dailyChange = ((totalValue - initialTotalValue) / initialTotalValue) * 100;
+
+      return (
+        <div className="space-y-6">
+          {/* Summary Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <SummaryCard title="Valeur Totale" value={totalValue} change={dailyChange} iconClass="fa-wallet" />
+            <SummaryCard title="Actions" value={allocation.values[0]} change={actionsChange} iconClass="fa-chart-line" />
+            <SummaryCard title="Obligations" value={allocation.values[1]} change={obligationsChange} iconClass="fa-hand-holding-dollar" />
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Asset Allocation Chart */}
+            <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100 lg:col-span-1">
+              <h3 className="text-lg font-semibold text-gray-800 mb-4">Répartition des Actifs</h3>
+              <div className="h-64 relative">
+                <canvas ref={pieChartRef}></canvas>
+              </div>
+            </div>
+
+            {/* Performance Chart */}
+            <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100 lg:col-span-2">
+              <h3 className="text-lg font-semibold text-gray-800 mb-4">Croissance des Investissements</h3>
+              <div className="h-64 relative">
+                <canvas ref={lineChartRef}></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
