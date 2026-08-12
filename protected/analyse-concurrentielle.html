@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analyse Concurrentielle - Genenzis Academy</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1e293b',
+            secondary: '#3b82f6',
+            accent: '#f59e0b',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #f3f4f6; }
+    .dashboard-header {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      padding: 40px 0;
+      margin-bottom: 40px;
+    }
+  </style>
+
+  <!-- React & ReactDOM -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <!-- Babel -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header style="background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+    <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="logo text-xl font-bold text-primary">Genenzis Étudiant</div>
+      <nav class="flex gap-4">
+        <a href="/user-dashboard.html" class="text-gray-600 hover:text-primary">Retour au Dashboard</a>
+        <a href="/api/auth/logout" class="text-gray-600 hover:text-primary">Déconnexion</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="dashboard-header text-center">
+    <div class="container mx-auto px-4">
+      <h1 class="text-3xl font-bold">Analyse Concurrentielle IA</h1>
+      <p class="mt-2 text-blue-100">Obtenez une vision complète de vos concurrents sur les réseaux sociaux en quelques secondes.</p>
+    </div>
+  </div>
+
+  <div class="container mx-auto px-4" id="react-root"></div>
+
+  <script type="text/babel">
+    function AnalyseApp() {
+      const [secteur, setSecteur] = React.useState('');
+      const [loading, setLoading] = React.useState(false);
+      const [data, setData] = React.useState(null);
+
+      const handleAnalyze = async (e) => {
+        e.preventDefault();
+        if (!secteur) return;
+
+        setLoading(true);
+        try {
+          const res = await fetch('/api/ai/analyse-concurrentielle', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ secteur })
+          });
+          if (res.ok) {
+            const result = await res.json();
+            setData(result);
+          }
+        } catch (error) {
+          console.error("Erreur lors de l'analyse", error);
+          alert("Erreur lors de la génération de l'analyse.");
+        }
+        setLoading(false);
+      };
+
+      React.useEffect(() => {
+        if (data && data.competitors) {
+          const ctx = document.getElementById('competitorsChart');
+          if (!ctx) return;
+
+          // Clear previous chart instance if exists
+          let chartStatus = Chart.getChart("competitorsChart");
+          if (chartStatus != undefined) {
+            chartStatus.destroy();
+          }
+
+          new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: data.competitors.map(c => c.name),
+              datasets: [
+                {
+                  label: 'Facebook',
+                  data: data.competitors.map(c => c.facebook?.followers || 0),
+                  backgroundColor: '#1877F2'
+                },
+                {
+                  label: 'Instagram',
+                  data: data.competitors.map(c => c.instagram?.followers || 0),
+                  backgroundColor: '#E4405F'
+                },
+                {
+                  label: 'TikTok',
+                  data: data.competitors.map(c => c.tiktok?.followers || 0),
+                  backgroundColor: '#000000'
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                y: {
+                  beginAtZero: true
+                }
+              }
+            }
+          });
+        }
+      }, [data]);
+
+      return (
+        <div className="mb-10">
+          <div className="bg-white p-6 rounded-lg shadow-md mb-8">
+            <h2 className="text-2xl font-bold text-gray-800 mb-4">Lancer une analyse</h2>
+            <form onSubmit={handleAnalyze} className="flex gap-4">
+              <input
+                type="text"
+                value={secteur}
+                onChange={(e) => setSecteur(e.target.value)}
+                placeholder="Ex: formation digitale, immobilier, e-commerce..."
+                className="flex-1 border p-3 rounded focus:outline-none focus:border-secondary text-lg"
+                required
+              />
+              <button
+                type="submit"
+                disabled={loading}
+                className="bg-secondary text-white px-8 py-3 rounded hover:bg-blue-600 font-bold disabled:opacity-50 flex items-center gap-2"
+              >
+                {loading ? <i className="fas fa-spinner fa-spin"></i> : <i className="fas fa-search"></i>}
+                {loading ? 'Analyse en cours...' : 'Analyser'}
+              </button>
+            </form>
+          </div>
+
+          {data && (
+            <div className="space-y-8">
+              {/* Recommendations */}
+              <div className="bg-white p-6 rounded-lg shadow-md border-l-4 border-accent">
+                <h3 className="text-xl font-bold mb-4 flex items-center gap-2 text-gray-800">
+                  <i className="fas fa-lightbulb text-accent"></i> Recommandations Stratégiques (IA)
+                </h3>
+                <ul className="list-disc pl-6 space-y-2 text-gray-700">
+                  {data.recommendations.map((rec, i) => (
+                    <li key={i}>{rec}</li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Competitors List */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {data.competitors.map((comp, i) => (
+                  <div key={i} className="bg-white p-6 rounded-lg shadow-md">
+                    <div className="flex justify-between items-center mb-4">
+                      <h3 className="text-xl font-bold">{comp.name}</h3>
+                      <span className="bg-green-100 text-green-800 font-bold px-3 py-1 rounded-full text-sm">Score: {comp.score}/100</span>
+                    </div>
+
+                    <div className="space-y-4">
+                      {comp.facebook && comp.facebook.presence && (
+                        <div className="flex items-center gap-3">
+                          <i className="fab fa-facebook text-blue-600 text-xl w-6 text-center"></i>
+                          <div>
+                            <p className="text-sm font-semibold">{comp.facebook.followers.toLocaleString()} abonnés</p>
+                            <p className="text-xs text-gray-500">Eng: {comp.facebook.engagement} | {comp.facebook.freq}</p>
+                          </div>
+                        </div>
+                      )}
+                      {comp.instagram && (
+                        <div className="flex items-center gap-3">
+                          <i className="fab fa-instagram text-pink-600 text-xl w-6 text-center"></i>
+                          <div>
+                            <p className="text-sm font-semibold">{comp.instagram.followers.toLocaleString()} abonnés</p>
+                            <p className="text-xs text-gray-500">Eng: {comp.instagram.engagement}</p>
+                          </div>
+                        </div>
+                      )}
+                      {comp.tiktok && comp.tiktok.followers > 0 && (
+                        <div className="flex items-center gap-3">
+                          <i className="fab fa-tiktok text-black text-xl w-6 text-center"></i>
+                          <div>
+                            <p className="text-sm font-semibold">{comp.tiktok.followers.toLocaleString()} abonnés</p>
+                            <p className="text-xs text-gray-500">Vues: {comp.tiktok.avgViews}</p>
+                          </div>
+                        </div>
+                      )}
+                      {comp.linkedin && (
+                        <div className="flex items-center gap-3">
+                          <i className="fab fa-linkedin text-blue-700 text-xl w-6 text-center"></i>
+                          <div>
+                            <p className="text-sm font-semibold">{comp.linkedin.followers.toLocaleString()} abonnés</p>
+                            <p className="text-xs text-gray-500">{comp.linkedin.type} | Eng: {comp.linkedin.engagement}</p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Chart Placeholder */}
+              <div className="bg-white p-6 rounded-lg shadow-md">
+                 <h3 className="text-xl font-bold mb-4 text-gray-800">Comparatif d'Abonnés</h3>
+                 <div className="h-64 flex items-center justify-center bg-gray-50 border rounded">
+                   <canvas id="competitorsChart"></canvas>
+                 </div>
+              </div>
+
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('react-root'));
+    root.render(<AnalyseApp />);
+  </script>
+</body>
+</html>
